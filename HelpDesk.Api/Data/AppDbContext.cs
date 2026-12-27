@@ -9,10 +9,20 @@ public class AppDbContext : DbContext
 
     public DbSet<Ticket> Tickets => Set<Ticket>();
     public DbSet<User> Users => Set<User>();
+    public DbSet<Category> Categories => Set<Category>();
+    public DbSet<Comment> Comments => Set<Comment>();
 
-    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    protected override void OnModelCreating(ModelBuilder b)
     {
-        // ek email diye duita account hobe na
-        modelBuilder.Entity<User>().HasIndex(u => u.Email).IsUnique();
+        b.Entity<User>().HasIndex(u => u.Email).IsUnique();
+        b.Entity<Category>().Property(c => c.Name).HasMaxLength(100);
+        b.Entity<Category>().HasIndex(c => c.Name).IsUnique();
+
+        b.Entity<Ticket>().HasOne<Category>().WithMany()
+            .HasForeignKey(t => t.CategoryId).OnDelete(DeleteBehavior.SetNull);
+        b.Entity<Comment>().HasOne<Ticket>().WithMany()
+            .HasForeignKey(c => c.TicketId).OnDelete(DeleteBehavior.Cascade);
+        b.Entity<Comment>().HasOne<User>().WithMany()
+            .HasForeignKey(c => c.UserId).OnDelete(DeleteBehavior.Restrict);
     }
 }
