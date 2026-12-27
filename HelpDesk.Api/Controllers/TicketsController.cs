@@ -1,10 +1,12 @@
-﻿using HelpDesk.Api.DTOs;
+﻿using Microsoft.AspNetCore.Authorization;
+using HelpDesk.Api.DTOs;
 using HelpDesk.Api.Models;
 using HelpDesk.Api.Services;
 using Microsoft.AspNetCore.Mvc;
 
 namespace HelpDesk.Api.Controllers;
 
+[Authorize]
 [ApiController]
 [Route("api/[controller]")]
 public class TicketsController : ControllerBase
