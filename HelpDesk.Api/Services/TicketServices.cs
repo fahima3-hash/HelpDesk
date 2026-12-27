@@ -8,7 +8,9 @@ public interface ITicketService
 {
     Task<List<Ticket>> GetAllAsync();
     Task<Ticket?> GetByIdAsync(int id);
-    Task<Ticket> CreateAsync(CreateTicketRequest request);
+    Task<Ticket?> CreateAsync(CreateTicketRequest request);
+    Task<bool?> UpdateAsync(int id, UpdateTicketRequest request);
+    Task<bool> DeleteAsync(int id);
 }
 
 public class TicketService : ITicketService
@@ -17,18 +19,46 @@ public class TicketService : ITicketService
     public TicketService(ITicketRepository repo) => _repo = repo;
 
     public Task<List<Ticket>> GetAllAsync() => _repo.GetAllAsync();
-
     public Task<Ticket?> GetByIdAsync(int id) => _repo.GetByIdAsync(id);
 
-    public async Task<Ticket> CreateAsync(CreateTicketRequest request)
+    private async Task<bool> ValidCategory(int? id) =>
+        id == null || await _repo.CategoryExistsAsync(id.Value);
+
+    public async Task<Ticket?> CreateAsync(CreateTicketRequest r)
     {
+        if (!await ValidCategory(r.CategoryId)) return null;
         var ticket = new Ticket
         {
-            Title = request.Title,
-            Description = request.Description,
-            Priority = request.Priority
+            Title = r.Title,
+            Description = r.Description,
+            Priority = r.Priority,
+            CategoryId = r.CategoryId
         };
         await _repo.AddAsync(ticket);
         return ticket;
+    }
+
+    // null = ticket nei, false = category vul
+    public async Task<bool?> UpdateAsync(int id, UpdateTicketRequest r)
+    {
+        var ticket = await _repo.GetByIdAsync(id);
+        if (ticket == null) return null;
+        if (!await ValidCategory(r.CategoryId)) return false;
+
+        ticket.Title = r.Title;
+        ticket.Description = r.Description;
+        ticket.Priority = r.Priority;
+        ticket.CategoryId = r.CategoryId;
+        ticket.Status = r.Status;
+        await _repo.SaveAsync();
+        return true;
+    }
+
+    public async Task<bool> DeleteAsync(int id)
+    {
+        var ticket = await _repo.GetByIdAsync(id);
+        if (ticket == null) return false;
+        await _repo.DeleteAsync(ticket);
+        return true;
     }
 }

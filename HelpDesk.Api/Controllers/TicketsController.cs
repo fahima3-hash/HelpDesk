@@ -1,7 +1,7 @@
-﻿using Microsoft.AspNetCore.Authorization;
-using HelpDesk.Api.DTOs;
+﻿using HelpDesk.Api.DTOs;
 using HelpDesk.Api.Models;
 using HelpDesk.Api.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace HelpDesk.Api.Controllers;
@@ -30,6 +30,21 @@ public class TicketsController : ControllerBase
     public async Task<ActionResult<Ticket>> Create(CreateTicketRequest request)
     {
         var ticket = await _service.CreateAsync(request);
+        if (ticket == null) return BadRequest(new { message = "Category pawa jayni" });
         return CreatedAtAction(nameof(GetById), new { id = ticket.Id }, ticket);
     }
+
+    [Authorize(Roles = "Admin,Agent")]
+    [HttpPut("{id}")]
+    public async Task<IActionResult> Update(int id, UpdateTicketRequest request)
+    {
+        var result = await _service.UpdateAsync(id, request);
+        if (result == null) return NotFound();
+        return result == true ? NoContent() : BadRequest(new { message = "Category pawa jayni" });
+    }
+
+    [Authorize(Roles = "Admin")]
+    [HttpDelete("{id}")]
+    public async Task<IActionResult> Delete(int id) =>
+        await _service.DeleteAsync(id) ? NoContent() : NotFound();
 }
