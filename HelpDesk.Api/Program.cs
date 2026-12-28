@@ -1,3 +1,4 @@
+using HelpDesk.Api.Middleware;
 using System.Text;
 using HelpDesk.Api.Data;
 using HelpDesk.Api.Repositories;
@@ -36,6 +37,7 @@ builder.Services.AddScoped<ICommentService, CommentService>();
 builder.Services.AddScoped<ICategoryRepository, CategoryRepository>();
 builder.Services.AddScoped<ICategoryService, CategoryService>();
 var app = builder.Build();
+app.UseMiddleware<ExceptionMiddleware>();
 
 if (app.Environment.IsDevelopment())
 {
@@ -45,6 +47,7 @@ if (app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseMiddleware<ActivityLogMiddleware>();
 app.MapControllers();
 
 app.Run();
