@@ -6,7 +6,7 @@ namespace HelpDesk.Api.Services;
 
 public interface ITicketService
 {
-    Task<List<Ticket>> GetAllAsync();
+    Task<PagedResult<Ticket>> GetAllAsync(TicketQuery q);
     Task<Ticket?> GetByIdAsync(int id);
     Task<Ticket?> CreateAsync(CreateTicketRequest request);
     Task<bool?> UpdateAsync(int id, UpdateTicketRequest request);
@@ -18,7 +18,7 @@ public class TicketService : ITicketService
     private readonly ITicketRepository _repo;
     public TicketService(ITicketRepository repo) => _repo = repo;
 
-    public Task<List<Ticket>> GetAllAsync() => _repo.GetAllAsync();
+    public Task<PagedResult<Ticket>> GetAllAsync(TicketQuery q) => _repo.GetAllAsync(q);
     public Task<Ticket?> GetByIdAsync(int id) => _repo.GetByIdAsync(id);
 
     private async Task<bool> ValidCategory(int? id) =>

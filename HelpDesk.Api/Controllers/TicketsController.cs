@@ -15,8 +15,8 @@ public class TicketsController : ControllerBase
     public TicketsController(ITicketService service) => _service = service;
 
     [HttpGet]
-    public async Task<ActionResult<List<Ticket>>> GetAll() =>
-        await _service.GetAllAsync();
+    public async Task<ActionResult<PagedResult<Ticket>>> GetAll([FromQuery] TicketQuery query) =>
+        await _service.GetAllAsync(query);
 
     [HttpGet("{id}")]
     public async Task<ActionResult<Ticket>> GetById(int id)
