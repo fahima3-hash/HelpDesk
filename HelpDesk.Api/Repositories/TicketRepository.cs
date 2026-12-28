@@ -7,7 +7,7 @@ namespace HelpDesk.Api.Repositories;
 
 public interface ITicketRepository
 {
-    Task<PagedResult<Ticket>> GetAllAsync(TicketQuery q);
+    Task<PagedResult<Ticket>> GetAllAsync(TicketQuery q, int? ownerId);
     Task<Ticket?> GetByIdAsync(int id);
     Task<bool> CategoryExistsAsync(int id);
     Task AddAsync(Ticket ticket);
@@ -20,10 +20,12 @@ public class TicketRepository : ITicketRepository
     private readonly AppDbContext _db;
     public TicketRepository(AppDbContext db) => _db = db;
 
-    public async Task<PagedResult<Ticket>> GetAllAsync(TicketQuery q)
+    public async Task<PagedResult<Ticket>> GetAllAsync(TicketQuery q, int? ownerId)
     {
         var query = _db.Tickets.AsQueryable();
 
+        if (ownerId != null)
+            query = query.Where(t => t.CreatedByUserId == ownerId);
         if (!string.IsNullOrWhiteSpace(q.Search))
             query = query.Where(t => t.Title.Contains(q.Search) || t.Description.Contains(q.Search));
         if (!string.IsNullOrWhiteSpace(q.Status))

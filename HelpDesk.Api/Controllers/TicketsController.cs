@@ -1,4 +1,5 @@
-﻿using HelpDesk.Api.DTOs;
+﻿using System.Security.Claims;
+using HelpDesk.Api.DTOs;
 using HelpDesk.Api.Models;
 using HelpDesk.Api.Services;
 using Microsoft.AspNetCore.Authorization;
@@ -14,22 +15,25 @@ public class TicketsController : ControllerBase
     private readonly ITicketService _service;
     public TicketsController(ITicketService service) => _service = service;
 
+    private int UserId => int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+    private bool IsStaff => User.IsInRole("Admin") || User.IsInRole("Agent");
+
     [HttpGet]
     public async Task<ActionResult<PagedResult<Ticket>>> GetAll([FromQuery] TicketQuery query) =>
-        await _service.GetAllAsync(query);
+        await _service.GetAllAsync(query, IsStaff ? null : UserId);
 
     [HttpGet("{id}")]
     public async Task<ActionResult<Ticket>> GetById(int id)
     {
         var ticket = await _service.GetByIdAsync(id);
-        if (ticket == null) return NotFound();
+        if (ticket == null || (!IsStaff && ticket.CreatedByUserId != UserId)) return NotFound();
         return ticket;
     }
 
     [HttpPost]
     public async Task<ActionResult<Ticket>> Create(CreateTicketRequest request)
     {
-        var ticket = await _service.CreateAsync(request);
+        var ticket = await _service.CreateAsync(request, UserId);
         if (ticket == null) return BadRequest(new { message = "Category pawa jayni" });
         return CreatedAtAction(nameof(GetById), new { id = ticket.Id }, ticket);
     }

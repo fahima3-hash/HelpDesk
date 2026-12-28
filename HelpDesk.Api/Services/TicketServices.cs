@@ -6,9 +6,9 @@ namespace HelpDesk.Api.Services;
 
 public interface ITicketService
 {
-    Task<PagedResult<Ticket>> GetAllAsync(TicketQuery q);
+    Task<PagedResult<Ticket>> GetAllAsync(TicketQuery q, int? ownerId);
     Task<Ticket?> GetByIdAsync(int id);
-    Task<Ticket?> CreateAsync(CreateTicketRequest request);
+    Task<Ticket?> CreateAsync(CreateTicketRequest request, int userId);
     Task<bool?> UpdateAsync(int id, UpdateTicketRequest request);
     Task<bool> DeleteAsync(int id);
 }
@@ -18,13 +18,13 @@ public class TicketService : ITicketService
     private readonly ITicketRepository _repo;
     public TicketService(ITicketRepository repo) => _repo = repo;
 
-    public Task<PagedResult<Ticket>> GetAllAsync(TicketQuery q) => _repo.GetAllAsync(q);
+    public Task<PagedResult<Ticket>> GetAllAsync(TicketQuery q, int? ownerId) => _repo.GetAllAsync(q, ownerId);
     public Task<Ticket?> GetByIdAsync(int id) => _repo.GetByIdAsync(id);
 
     private async Task<bool> ValidCategory(int? id) =>
         id == null || await _repo.CategoryExistsAsync(id.Value);
 
-    public async Task<Ticket?> CreateAsync(CreateTicketRequest r)
+    public async Task<Ticket?> CreateAsync(CreateTicketRequest r, int userId)
     {
         if (!await ValidCategory(r.CategoryId)) return null;
         var ticket = new Ticket
@@ -32,13 +32,13 @@ public class TicketService : ITicketService
             Title = r.Title,
             Description = r.Description,
             Priority = r.Priority,
-            CategoryId = r.CategoryId
+            CategoryId = r.CategoryId,
+            CreatedByUserId = userId
         };
         await _repo.AddAsync(ticket);
         return ticket;
     }
 
-    // null = ticket nei, false = category vul
     public async Task<bool?> UpdateAsync(int id, UpdateTicketRequest r)
     {
         var ticket = await _repo.GetByIdAsync(id);

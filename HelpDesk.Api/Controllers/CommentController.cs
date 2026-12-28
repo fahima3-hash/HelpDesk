@@ -12,17 +12,30 @@ namespace HelpDesk.Api.Controllers;
 public class CommentsController : ControllerBase
 {
     private readonly ICommentService _service;
-    public CommentsController(ICommentService service) => _service = service;
+    private readonly ITicketService _tickets;
+
+    public CommentsController(ICommentService service, ITicketService tickets)
+    {
+        _service = service;
+        _tickets = tickets;
+    }
 
     private int UserId => int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
 
+    private async Task<bool> CanAccess(int ticketId)
+    {
+        var t = await _tickets.GetByIdAsync(ticketId);
+        return t != null && (User.IsInRole("Admin") || User.IsInRole("Agent") || t.CreatedByUserId == UserId);
+    }
+
     [HttpGet]
     public async Task<IActionResult> GetAll(int ticketId) =>
-        Ok(await _service.GetByTicketAsync(ticketId));
+        await CanAccess(ticketId) ? Ok(await _service.GetByTicketAsync(ticketId)) : NotFound();
 
     [HttpPost]
     public async Task<IActionResult> Create(int ticketId, CommentRequest request)
     {
+        if (!await CanAccess(ticketId)) return NotFound();
         var comment = await _service.CreateAsync(ticketId, UserId, request.Message);
         return comment == null ? NotFound() : Ok(comment);
     }
