@@ -1,3 +1,4 @@
+import TicketDetails from './TicketDetails'
 import { useEffect, useState } from 'react'
 import { api } from './api'
 
@@ -13,6 +14,7 @@ export default function Tickets({ onLogout }: { onLogout: () => void }) {
   const [priority, setPriority] = useState('Medium')
   const [reload, setReload] = useState(0)
   const [error, setError] = useState('')
+  const [selected, setSelected] = useState<number | null>(null)
 
   useEffect(() => {
     const query = new URLSearchParams({ search, page: String(page), pageSize: '5' })
@@ -33,7 +35,8 @@ export default function Tickets({ onLogout }: { onLogout: () => void }) {
       setError((err as Error).message)
     }
   }
-
+  if (selected !== null)   
+    return <TicketDetails id={selected} onBack={() => { setSelected(null); setReload(r => r + 1) }} />
   return (
     <div>
       <header>
@@ -60,7 +63,9 @@ export default function Tickets({ onLogout }: { onLogout: () => void }) {
         <thead><tr><th>Title</th><th>Status</th><th>Priority</th></tr></thead>
         <tbody>
           {tickets.map(t => (
-            <tr key={t.id}><td>{t.title}</td><td>{t.status}</td><td>{t.priority}</td></tr>
+                        <tr key={t.id} onClick={() => setSelected(t.id)} style={{ cursor: 'pointer' }}>
+              <td>{t.title}</td><td>{t.status}</td><td>{t.priority}</td>
+            </tr>
           ))}
         </tbody>
       </table>
