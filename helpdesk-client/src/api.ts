@@ -9,6 +9,11 @@ export async function api<T>(path: string, options: RequestInit = {}): Promise<T
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
     },
   })
+
+    if (res.status === 401 && token) {
+    localStorage.removeItem('token')
+    location.reload()
+  }
   if (!res.ok) {
     const body = await res.json().catch(() => null)
     throw new Error(body?.message ?? `Request failed (${res.status})`)
