@@ -41,7 +41,7 @@ builder.Services.AddScoped<IDashboardService, DashboardService>();
 builder.Services.AddScoped<IProfileService, ProfileService>();
 builder.Services.AddCors(o => o.AddDefaultPolicy(p =>
     p.WithOrigins("http://localhost:5173").AllowAnyHeader().AllowAnyMethod()));
-
+builder.Services.AddScoped<IUserService, UserService>();
 
 var app = builder.Build();
 app.UseMiddleware<ExceptionMiddleware>();

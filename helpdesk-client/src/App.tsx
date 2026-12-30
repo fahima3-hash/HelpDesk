@@ -1,3 +1,4 @@
+import Users from './Users'
 import UserBar from './UserBar'
 import { useState } from 'react'
 import Login from './Login'
@@ -34,7 +35,7 @@ export default function App() {
     <>
       <nav>
         <span className="brand">Help Desk</span>
-        {['Tickets', 'Dashboard', 'Categories', 'Profile'].map(p => (
+        {['Tickets', 'Dashboard', 'Categories', 'Profile', 'Users'].map(p => (
           <button key={p} className={page === p ? 'active' : ''} onClick={() => setPage(p)}>{p}</button>
         ))}
        
@@ -45,6 +46,7 @@ export default function App() {
         {page === 'Dashboard' && <Dashboard />}
         {page === 'Categories' && <Categories />}
         {page === 'Profile' && <Profile />}
+        {page === 'Users' && <Users />}
       </main>
     </>
   )
