@@ -59,4 +59,4 @@ app.UseAuthorization();
 app.UseMiddleware<ActivityLogMiddleware>();
 app.MapControllers();
 
-app.Run();
+app.Run(); 
