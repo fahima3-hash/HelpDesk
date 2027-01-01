@@ -23,6 +23,8 @@ public class TicketRepository : ITicketRepository
     public async Task<PagedResult<Ticket>> GetAllAsync(TicketQuery q, int? ownerId)
     {
         var query = _db.Tickets.AsQueryable();
+        if (q.Unassigned) query = query.Where(t => t.AssignedToUserId == null);
+        if (q.AssignedTo != null) query = query.Where(t => t.AssignedToUserId == q.AssignedTo);
 
         if (ownerId != null)
             query = query.Where(t => t.CreatedByUserId == ownerId);

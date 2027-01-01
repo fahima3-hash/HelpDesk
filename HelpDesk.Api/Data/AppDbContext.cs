@@ -24,5 +24,9 @@ public class AppDbContext : DbContext
             .HasForeignKey(c => c.TicketId).OnDelete(DeleteBehavior.Cascade);
         b.Entity<Comment>().HasOne<User>().WithMany()
             .HasForeignKey(c => c.UserId).OnDelete(DeleteBehavior.Restrict);
+        b.Entity<Ticket>().HasOne<User>().WithMany()
+         .HasForeignKey(t => t.AssignedToUserId).OnDelete(DeleteBehavior.Restrict);
+
+
     }
 }

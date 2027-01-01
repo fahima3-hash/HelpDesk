@@ -104,6 +104,9 @@ namespace HelpDesk.Api.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<int?>("AssignedToUserId")
+                        .HasColumnType("int");
+
                     b.Property<int?>("CategoryId")
                         .HasColumnType("int");
 
@@ -121,6 +124,9 @@ namespace HelpDesk.Api.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<DateTime?>("ResolvedAt")
+                        .HasColumnType("datetime2");
+
                     b.Property<string>("Status")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -130,6 +136,8 @@ namespace HelpDesk.Api.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("AssignedToUserId");
 
                     b.HasIndex("CategoryId");
 
@@ -188,6 +196,11 @@ namespace HelpDesk.Api.Migrations
 
             modelBuilder.Entity("HelpDesk.Api.Models.Ticket", b =>
                 {
+                    b.HasOne("HelpDesk.Api.Models.User", null)
+                        .WithMany()
+                        .HasForeignKey("AssignedToUserId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("HelpDesk.Api.Models.Category", null)
                         .WithMany()
                         .HasForeignKey("CategoryId")

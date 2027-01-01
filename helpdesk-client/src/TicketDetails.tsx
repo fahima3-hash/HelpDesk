@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { api } from './api'
+import AssignAgent from './AssignAgent'
 
-type Ticket = { id: number; title: string; description: string; status: string; priority: string; categoryId: number | null }
+type Ticket = { id: number; title: string; description: string; status: string; priority: string; categoryId: number | null; assignedToUserId: number | null }
 type Comment = { id: number; message: string }
 type Category = { id: number; name: string }
 
@@ -23,12 +24,12 @@ export default function TicketDetails({ id, onBack }: { id: number; onBack: () =
 
   if (!ticket) return <p>{info || 'Loading...'}</p>
 
-  const change = (part: Partial<Ticket>) => setTicket({ ...ticket, ...part })
+  const change = (part: Partial<Ticket>) => { setTicket({ ...ticket, ...part }); setInfo('') }
 
   async function save(e: { preventDefault(): void }) {
     e.preventDefault()
     await api(`/tickets/${id}`, { method: 'PUT', body: JSON.stringify(ticket) })
-      .then(() => setInfo('Saved')).catch(fail)
+      .then(() => setInfo('Saved successfully')).catch(fail)
   }
 
   async function remove() {
@@ -57,15 +58,15 @@ export default function TicketDetails({ id, onBack }: { id: number; onBack: () =
   return (
     <div>
       <button onClick={onBack}>Back</button>
-      <p>{info}</p>
+      <AssignAgent ticketId={id} current={ticket.assignedToUserId} />
 
       <form onSubmit={save}>
         <input value={ticket.title} required onChange={e => change({ title: e.target.value })} />
         <textarea value={ticket.description} required onChange={e => change({ description: e.target.value })} />
-        <select value={ticket.status} onChange={e => change({ status: e.target.value })}>
+               <select data-v={ticket.status} value={ticket.status} onChange={e => change({ status: e.target.value })}>
           <option>Open</option><option>In Progress</option><option>Resolved</option><option>Closed</option>
         </select>
-        <select value={ticket.priority} onChange={e => change({ priority: e.target.value })}>
+                <select data-v={ticket.priority} value={ticket.priority} onChange={e => change({ priority: e.target.value })}>
           <option>Low</option><option>Medium</option><option>High</option>
         </select>
         <select value={ticket.categoryId ?? ''}
@@ -75,6 +76,7 @@ export default function TicketDetails({ id, onBack }: { id: number; onBack: () =
         </select>
         <button>Save</button>
         <button type="button" onClick={remove}>Delete Ticket</button>
+        <p className="success">{info}</p>
       </form>
 
       <h3>Comments</h3>

@@ -50,6 +50,8 @@ public class TicketService : ITicketService
         ticket.Priority = r.Priority;
         ticket.CategoryId = r.CategoryId;
         ticket.Status = r.Status;
+        if (r.Status is "Resolved" or "Closed") ticket.ResolvedAt ??= DateTime.UtcNow;
+        else ticket.ResolvedAt = null;
         await _repo.SaveAsync();
         return true;
     }
